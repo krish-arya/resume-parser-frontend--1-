@@ -52,7 +52,6 @@ class Position_of_Responsibility(BaseModel):
 
 class Candidate(BaseModel):
     name: str
-    profession: str
     Education: List[Education]
     Projects: List[Project]
     Experience: List[Experience]
@@ -67,10 +66,12 @@ def get_all_info(info: str) -> Candidate:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are a resume parser that extracts information from resume. "
-                    "Extract the candidate's profession/role from their resume (e.g., 'Software Engineer', 'Data Scientist', 'Marketing Manager', etc.). "
-                    "Look for job titles, career objectives, or professional summaries to determine their primary profession.\n"
+                    "content": "You are a resume parser that extracts information from resume.\n"
                     f" The JSON object must use the schema: {json.dumps(Candidate.model_json_schema(), indent=2)}",
+                },
+                {
+                    "role": "user",
+                    "content": f"use this {info}",
                 },
             ],
             model="llama-3.3-70b-versatile",
@@ -243,10 +244,10 @@ def generate_website_code(data, style="professional"):
                     <h1 class="hero-title" data-component="hero-title">
                         <span class="title-line">Hello, I'm</span>
                         <span class="title-name">{data.get('name', 'Your Name')}</span>
-                        <span class="title-role">{data.get('profession', 'Professional')}</span>
+                        <span class="title-role">Full Stack Developer</span>
                     </h1>
                     <p class="hero-description" data-component="hero-description">
-                Passionate {data.get('profession', 'professional').lower()} with expertise in delivering high-quality solutions and driving innovation.
+                        Passionate about creating exceptional digital experiences through innovative design and cutting-edge technology.
                     </p>
                     <div class="hero-buttons" data-component="hero-buttons">
                         <a href="#projects" class="btn btn-primary">View My Work</a>
@@ -261,7 +262,7 @@ def generate_website_code(data, style="professional"):
                         </div>
                         <div class="profile-info">
                             <h3>{data.get('name', 'Your Name')}</h3>
-                            <p>{data.get('profession', 'Professional')}</p>
+                            <p>Software Developer</p>
                         </div>
                     </div>
                 </div>
@@ -2793,7 +2794,6 @@ def upload_pdf():
             # Convert to dict for website generation
             data = {
                 "name": info.name,
-                "profession": info.profession,  # Add this line
                 "education": [{"Institute_name": edu.Institute_name, "Degree_name": edu.Degree_name, "Marks": edu.marks} for edu in info.Education],
                 "Contact_Info": info.Contact_Info,
                 "skills": info.Skills,
