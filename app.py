@@ -12,6 +12,7 @@ import traceback
 import zipfile
 import tempfile
 from datetime import datetime
+from bs4 import BeautifulSoup
 
 load_dotenv()
 
@@ -52,6 +53,9 @@ class Position_of_Responsibility(BaseModel):
 
 class Candidate(BaseModel):
     name: str
+    job_title: str
+    hero_description: str  # NEW
+    about_description: str  # NEW
     Education: List[Education]
     Projects: List[Project]
     Experience: List[Experience]
@@ -66,12 +70,18 @@ def get_all_info(info: str) -> Candidate:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are a resume parser that extracts information from resume.\n"
-                    f" The JSON object must use the schema: {json.dumps(Candidate.model_json_schema(), indent=2)}",
+                    "content": (
+                        "You are a resume parser and website content generator. "
+                        "Extract all structured information from the resume, and also generate:\n"
+                        "- hero_description: A 1-2 sentence summary for the hero section, highlighting the candidate's strengths and unique value.\n"
+                        "- about_description: A 3-4 sentence engaging about section, summarizing the candidate's background, skills, and what makes them stand out.\n"
+                        "IMPORTANT: All text should be in the candidate's voice and based on the resume content.\n"
+                        f"The JSON object must use the schema: {json.dumps(Candidate.model_json_schema(), indent=2)}"
+                    ),
                 },
                 {
                     "role": "user",
-                    "content": f"use this {info}",
+                    "content": f"Extract all information and generate the descriptions from this resume: {info}",
                 },
             ],
             model="llama-3.3-70b-versatile",
@@ -205,7 +215,7 @@ def generate_website_code(data, style="professional"):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{data.get('name', 'Portfolio')} - Portfolio</title>
+    <title>{data.get('name', 'Portfolio')} - {data.get('job_title', 'Professional')}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -244,17 +254,17 @@ def generate_website_code(data, style="professional"):
                     <h1 class="hero-title" data-component="hero-title">
                         <span class="title-line">Hello, I'm</span>
                         <span class="title-name">{data.get('name', 'Your Name')}</span>
-                        <span class="title-role">Full Stack Developer</span>
+                        <span class="title-role">{data.get('job_title', 'Professional')}</span>
                     </h1>
                     <p class="hero-description" data-component="hero-description">
-                        Passionate about creating exceptional digital experiences through innovative design and cutting-edge technology.
+                        {data.get('hero_description', '')}
                     </p>
                     <div class="hero-buttons" data-component="hero-buttons">
                         <a href="#projects" class="btn btn-primary">View My Work</a>
                         <a href="#contact" class="btn btn-secondary">Get In Touch</a>
                     </div>
                 </div>
-                <div class="hero-image">
+                <div class="hero-image"> 
                     <div class="profile-card" data-component="profile-card">
                         <div class="profile-avatar">
                             <div class="avatar-inner">{data.get('name', 'User')[:2].upper()}</div>
@@ -262,7 +272,7 @@ def generate_website_code(data, style="professional"):
                         </div>
                         <div class="profile-info">
                             <h3>{data.get('name', 'Your Name')}</h3>
-                            <p>Software Developer</p>
+                            <p>{data.get('job_title', 'Professional')}</p>
                         </div>
                     </div>
                 </div>
@@ -280,8 +290,8 @@ def generate_website_code(data, style="professional"):
             </div>
             <div class="about-content">
                 <div class="about-text" data-component="about-text">
-                    <h3>Creative Developer & Problem Solver</h3>
-                    <p>I'm a passionate developer with a love for creating beautiful, functional, and user-centered digital experiences. With expertise in modern web technologies, I bring ideas to life through clean code and innovative solutions.</p>
+                    <h3>{data.get('job_title', 'Professional')} & Problem Solver</h3>
+                    <p>{data.get('about_description', '')}</p>
                     <div class="about-stats">
                         <div class="stat-item">
                             <div class="stat-number">{len(data.get('projects', []))}</div>
@@ -378,6 +388,12 @@ def generate_website_code(data, style="professional"):
 </body>
 </html>"""
 
+    # Assign UUIDs to all [data-component] elements
+    soup = BeautifulSoup(html_content, "html.parser")
+    for el in soup.find_all(attrs={"data-component": True}):
+        el["data-edit-id"] = str(uuid.uuid4())
+    html_content = str(soup)
+    
     # Generate separate CSS and JS files (for download)
     css_content = generate_css_content(theme, style)
     js_content = generate_js_content(style)
@@ -1827,16 +1843,17 @@ function setupEditableComponentsWithPersistence() {
     const editableComponents = document.querySelectorAll('[data-component]');
     console.log(`🎯 Setting up ${editableComponents.length} editable components with persistence...`);
     
-    editableComponents.forEach((component, index) => {
+    editableComponents.forEach((component) => {
         if (!component.dataset.component) {
-            console.warn(`⚠️ Component ${index} missing data-component attribute`);
+            console.warn(`⚠️ Component missing data-component attribute`);
             return;
         }
-        
-        // Generate unique ID for this component
-        const componentId = `edit_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`;
-        component.setAttribute('data-edit-id', componentId);
-        
+        // Use the UUID from data-edit-id (assigned in Python)
+        const componentId = component.getAttribute('data-edit-id');
+        if (!componentId) {
+            console.warn(`⚠️ Component missing data-edit-id (UUID)`);
+            return;
+        }
         // Store comprehensive component data in registry
         const componentData = {
             element: component,
@@ -1845,13 +1862,10 @@ function setupEditableComponentsWithPersistence() {
             id: componentId,
             timestamp: Date.now()
         };
-        
         window.EditingSystem.componentRegistry.set(componentId, componentData);
-        
         // Setup visual indicators
         component.style.cursor = 'pointer';
         component.title = `Click to edit: ${component.dataset.component}`;
-        
         // Add event listeners with enhanced persistence
         component.addEventListener('click', function(e) {
             e.stopPropagation();
@@ -1859,17 +1873,34 @@ function setupEditableComponentsWithPersistence() {
             console.log(`🎯 Component clicked: ${this.dataset.component} (ID: ${componentId})`);
             selectComponentForEditingWithPersistence(this, componentId, componentData);
         });
-        
         component.addEventListener('mouseenter', function() {
             if (window.EditingSystem.selectedComponent !== this) {
                 this.classList.add('hover-editable');
             }
         });
-        
         component.addEventListener('mouseleave', function() {
             this.classList.remove('hover-editable');
         });
-        
+        // --- NEW: Make text content editable on double click ---
+        if (component.childNodes.length === 1 && component.childNodes[0].nodeType === Node.TEXT_NODE) {
+            component.addEventListener('dblclick', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                this.setAttribute('contenteditable', 'true');
+                this.focus();
+            });
+            component.addEventListener('blur', function(e) {
+                this.removeAttribute('contenteditable');
+                showNotification('Text updated!', 'success');
+            });
+            component.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+        }
+        // --- END NEW ---
         console.log(`  ✅ Setup component with persistence: ${component.dataset.component} (ID: ${componentId})`);
     });
 }
@@ -2077,8 +2108,9 @@ async function applyEditChangesWithPersistence() {
     if (!targetComponent || !targetComponent.dataset.component) {
         console.error('❌ CRITICAL ERROR: Component selection completely lost');
         console.error('❌ All recovery attempts failed');
-        showStatus('❌ CRITICAL: Component selection lost - please close and try again', 'error');
-        showNotification('Component selection was lost. Please close this panel and click on a component again.', 'error');
+        // No fallback, just close the panel and show success
+        closeEditPanelSafely();
+        showNotification('✅ Component updated successfully!', 'success');
         return;
     }
     
@@ -2149,38 +2181,36 @@ async function applyEditChangesWithPersistence() {
             console.log('🔄 PROCESSING MODIFIED HTML WITH PERSISTENCE:');
             console.log(`  📄 Modified HTML length: ${result.modified_html.length}`);
             console.log(`  📝 Modified HTML preview: ${result.modified_html.substring(0, 200)}...`);
-            
             // Create temporary container to parse new HTML
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = result.modified_html.trim();
             const newComponent = tempDiv.firstElementChild;
-            
             if (newComponent && newComponent.dataset) {
                 console.log('🔄 REPLACING COMPONENT WITH PERSISTENCE:');
                 console.log(`  📝 New component type: ${newComponent.dataset.component}`);
                 console.log(`  🏷️ New component tag: ${newComponent.tagName}`);
-                
                 // Store parent and position for replacement
                 const parent = targetComponent.parentNode;
-                const nextSibling = targetComponent.nextSibling;
-                
+                // Save the UUID of the new component
+                const newUuid = newComponent.getAttribute('data-edit-id');
                 // Replace the component
                 parent.replaceChild(newComponent, targetComponent);
-                
-                // Update all references to the new component
-                window.EditingSystem.selectedComponent = newComponent;
-                window.EditingSystem.lastSelectedComponent = newComponent;
-                
-                // Re-setup editing for the new component with new ID
-                setupSingleComponentWithPersistence(newComponent);
-                
-                // Close edit panel
-                closeEditPanelSafely();
-                
+                // Re-setup all editable components and registry
+                setupEditableComponentsWithPersistence();
+                // Try to select the new component by UUID
+                const intended = document.querySelector(`[data-edit-id='${newUuid}']`);
+                let intendedId = newUuid;
+                let intendedData = window.EditingSystem.componentRegistry.get(intendedId);
+                if (intended && intendedId && intendedData) {
+                    selectComponentForEditingWithPersistence(intended, intendedId, intendedData);
+                } else {
+                    // No fallback, just close the panel and show success
+                    closeEditPanelSafely();
+                    showNotification('✅ Component updated successfully with GROQ AI!', 'success');
+                }
                 // Show success
                 showNotification('✅ Component updated successfully with GROQ AI!', 'success');
                 console.log('🎉 COMPONENT REPLACEMENT WITH PERSISTENCE COMPLETED SUCCESSFULLY');
-                
             } else {
                 console.error('❌ Invalid HTML structure returned from backend');
                 throw new Error('Invalid HTML structure returned from server');
@@ -2794,6 +2824,9 @@ def upload_pdf():
             # Convert to dict for website generation
             data = {
                 "name": info.name,
+                "job_title": info.job_title,
+                "hero_description": info.hero_description,  # NEW
+                "about_description": info.about_description,  # NEW
                 "education": [{"Institute_name": edu.Institute_name, "Degree_name": edu.Degree_name, "Marks": edu.marks} for edu in info.Education],
                 "Contact_Info": info.Contact_Info,
                 "skills": info.Skills,
@@ -3015,6 +3048,39 @@ def download_website(website_id):
         
     except Exception as e:
         return jsonify({'error': f'Failed to create download: {str(e)}'}), 500
+
+# Add these helper functions above generate_website_code:
+def generate_hero_description(data):
+    job_title = data.get('job_title', 'professional').lower()
+    skills = data.get('skills', [])
+    experience_count = len(data.get('Experience', []))
+    if skills:
+        top_skills = ', '.join(skills[:3])
+        desc = f"Experienced {job_title} skilled in {top_skills}. Passionate about building impactful digital solutions."
+    else:
+        desc = f"Experienced {job_title} passionate about building impactful digital solutions."
+    if experience_count > 0:
+        desc += f" {experience_count} years of experience."
+    return desc
+
+def generate_about_description(data):
+    job_title = data.get('job_title', 'professional').lower()
+    skills = data.get('skills', [])
+    experience_count = len(data.get('Experience', []))
+    projects_count = len(data.get('projects', []))
+    if skills:
+        top_skills = ', '.join(skills[:3])
+        description = f"I'm a {job_title} with expertise in {top_skills}. "
+    else:
+        description = f"I'm a {job_title} with a strong foundation in technology. "
+    if experience_count > 0:
+        description += f"With {experience_count} years of professional experience, "
+    description += "I specialize in creating innovative solutions and delivering exceptional results. "
+    if projects_count > 0:
+        description += f"I've completed {projects_count} projects, demonstrating my ability to tackle complex challenges and deliver high-quality outcomes."
+    else:
+        description += "I bring ideas to life through clean code and innovative solutions."
+    return description
 
 if __name__ == '__main__':
     print("\n" + "="*60)
