@@ -246,7 +246,7 @@ def generate_website_code(data, style="professional"):
                         <span class="title-role">{data.get('profession', 'Professional')}</span>
                     </h1>
                     <p class="hero-description" data-component="hero-description">
-                    Passionate {data.get('profession', 'professional').lower()} with expertise in delivering high-quality solutions and driving innovation.
+                Passionate {data.get('profession', 'professional').lower()} with expertise in delivering high-quality solutions and driving innovation.
                     </p>
                     <div class="hero-buttons" data-component="hero-buttons">
                         <a href="#projects" class="btn btn-primary">View My Work</a>
@@ -1806,19 +1806,15 @@ function initializeEditingSystem() {
     injectEditingStyles();
     
     // Setup all editable components with persistent tracking
-function initializeEditingSystem() {
-    if (window.EditingSystem.editingInitialized) return;
+    setupEditableComponentsWithPersistence();
     
-    console.log('🔧 Initializing simple editing system...');
-    
-    injectEditingStyles();
-    
-    // Setup all editable components simply
-    document.querySelectorAll('[data-component]').forEach(setupSingleComponentSimple);
+    // Setup global event handlers with enhanced protection
+    setupEnhancedGlobalEventHandlers();
     
     window.EditingSystem.editingInitialized = true;
-    console.log('✅ Simple editing system initialized');
-}
+    
+    const editableCount = document.querySelectorAll('[data-component]').length;
+    console.log(`✅ BULLETPROOF editing system initialized with ${editableCount} editable components`);
     
     // Log all components for debugging
     document.querySelectorAll('[data-component]').forEach((comp, i) => {
@@ -1913,31 +1909,47 @@ function setupEnhancedGlobalEventHandlers() {
 }
 
 function selectComponentForEditingWithPersistence(component, componentId, componentData) {
-    console.log(`🎯 Selecting component: ${component.dataset.component}`);
+    console.log(`🎯 SELECTING COMPONENT WITH PERSISTENCE:`);
+    console.log(`  📝 Component: ${component.dataset.component}`);
+    console.log(`  🆔 ID: ${componentId}`);
+    console.log(`  📄 Element:`, component);
+    console.log(`  💾 Component Data:`, componentData);
     
-    // Clear previous selection
-    document.querySelectorAll('.selected-component').forEach(el => {
-        el.classList.remove('selected-component');
-    });
-    
-    // Set new selection
-    component.classList.add('selected-component');
-    window.EditingSystem.selectedComponent = component;  
-    console.log(`✅ Component selected: ${component.dataset.component}`);
-    
-    // Show edit panel
-    showEditPanelSimple(component);
-}
-
-function showEditPanelSimple(component) {
-    console.log(`📝 Showing edit panel for: ${component.dataset.component}`);
-    
-    // Close any existing panel
-    if (window.EditingSystem.editPanel) {
-        window.EditingSystem.editPanel.remove();
+    // Validate component
+    if (!component || !component.dataset.component) {
+        console.error('❌ CRITICAL: Invalid component selected');
+        showNotification('Invalid component selected', 'error');
+        return;
     }
     
-    // Create the edit panel
+    // Clear previous selection
+    if (window.EditingSystem.selectedComponent) {
+        window.EditingSystem.selectedComponent.classList.remove('selected-component');
+        console.log(`🔄 Cleared previous selection`);
+    }
+    
+    // Set new selection with multiple references for persistence
+    component.classList.add('selected-component');
+    window.EditingSystem.selectedComponent = component;
+    window.EditingSystem.selectedComponentData = componentData;
+    window.EditingSystem.lastSelectedComponent = component;
+    window.EditingSystem.componentSelectionTime = Date.now();
+    
+    console.log(`✅ COMPONENT SUCCESSFULLY SELECTED WITH PERSISTENCE: ${component.dataset.component}`);
+    console.log(`📍 Multiple references stored for persistence`);
+    console.log(`⏰ Selection timestamp: ${window.EditingSystem.componentSelectionTime}`);
+    
+    // Show edit panel with enhanced data
+    showEditPanelWithPersistence(component, componentData);
+}
+
+function showEditPanelWithPersistence(component, componentData) {
+    console.log(`📝 SHOWING EDIT PANEL WITH PERSISTENCE FOR: ${component.dataset.component}`);
+    
+    // Close any existing panel
+    closeEditPanelSafely();
+    
+    // Create the edit panel with enhanced persistence indicators
     const editPanel = document.createElement('div');
     editPanel.className = 'edit-panel';
     editPanel.innerHTML = `
@@ -1945,23 +1957,27 @@ function showEditPanelSimple(component) {
         <div class="edit-panel-content">
             <div class="edit-panel-header">
                 <h3>✏️ Edit ${formatComponentName(component.dataset.component)}</h3>
-                <button class="edit-panel-close" type="button">&times;</button>
+                <button class="edit-panel-close" type="button" title="Close">&times;</button>
             </div>
             <div class="edit-panel-body">
                 <div class="component-info">
-                    <strong>Editing:</strong> ${component.dataset.component}<br>
-                    <strong>Current text:</strong> ${component.textContent.substring(0, 100)}...
+                    <strong>Component:</strong> ${component.dataset.component}<br>
+                    <strong>Element:</strong> ${component.tagName.toLowerCase()}<br>
+                    <strong>ID:</strong> ${componentData.id}<br>
+                    <strong>Status:</strong> <span class="status-ready">✅ Locked & Ready</span>
                 </div>
-                <label for="edit-instructions">What changes would you like to make?</label>
+                <label for="edit-instructions">Describe your changes:</label>
                 <textarea id="edit-instructions" placeholder="Examples:
-- Change the color to blue
-- Make the text bigger and bold
-- Change the background color
-- Add a border
-- Change the text content"></textarea>
+• Change the background color to blue
+• Make the text larger and bold  
+• Add a gradient background
+• Change the layout to horizontal
+• Add icons or emojis
+• Modify the content text
+• Change colors to match a theme"></textarea>
                 <div class="edit-panel-buttons">
-                    <button class="btn-edit-apply" type="button">🚀 Apply Changes</button>
-                    <button class="btn-edit-cancel" type="button">Cancel</button>
+                    <button class="btn-edit-apply" type="button">🚀 Apply Changes with GROQ</button>
+                    <button class="btn-edit-cancel" type="button">❌ Cancel</button>
                 </div>
                 <div class="edit-panel-status"></div>
             </div>
@@ -1972,113 +1988,220 @@ function showEditPanelSimple(component) {
     window.EditingSystem.editPanel = editPanel;
     window.EditingSystem.isEditPanelOpen = true;
     
-    // Setup event listeners
-    editPanel.querySelector('.edit-panel-close').addEventListener('click', closeEditPanelSimple);
-    editPanel.querySelector('.btn-edit-cancel').addEventListener('click', closeEditPanelSimple);
-    editPanel.querySelector('.btn-edit-apply').addEventListener('click', applyEditChangesSimple);
+    // Setup event listeners with persistence protection
+    const closeBtn = editPanel.querySelector('.edit-panel-close');
+    const cancelBtn = editPanel.querySelector('.btn-edit-cancel');
+    const applyBtn = editPanel.querySelector('.btn-edit-apply');
+    const textarea = editPanel.querySelector('#edit-instructions');
     
-    // Focus textarea
+    closeBtn.addEventListener('click', closeEditPanelSafely);
+    cancelBtn.addEventListener('click', closeEditPanelSafely);
+    applyBtn.addEventListener('click', applyEditChangesWithPersistence);
+    
+    // Prevent panel from closing when clicking inside content
+    const panelContent = editPanel.querySelector('.edit-panel-content');
+    panelContent.addEventListener('click', function(e) {
+        e.stopPropagation();
+        console.log('🛡️ Click inside panel content - maintaining selection');
+    });
+    
+    // Focus on textarea
     setTimeout(() => {
-        editPanel.querySelector('#edit-instructions').focus();
-    }, 100);
+        textarea.focus();
+    }, 150);
+    
+    console.log('✅ Edit panel created with persistence protection');
 }
 
-function closeEditPanelSimple() {
+function closeEditPanelSafely() {
+    console.log('🔒 SAFELY CLOSING EDIT PANEL');
+    
     if (window.EditingSystem.editPanel) {
         window.EditingSystem.editPanel.remove();
         window.EditingSystem.editPanel = null;
         window.EditingSystem.isEditPanelOpen = false;
+        console.log('✅ Edit panel closed safely');
     }
     
-    // Clear selection
-    document.querySelectorAll('.selected-component').forEach(el => {
-        el.classList.remove('selected-component');
-    });
-    window.EditingSystem.selectedComponent = null;
+    if (window.EditingSystem.selectedComponent) {
+        window.EditingSystem.selectedComponent.classList.remove('selected-component');
+        console.log(`🔄 Deselected component: ${window.EditingSystem.selectedComponent.dataset.component}`);
+        
+        // Clear all selection references
+        window.EditingSystem.selectedComponent = null;
+        window.EditingSystem.selectedComponentData = null;
+        window.EditingSystem.lastSelectedComponent = null;
+        window.EditingSystem.componentSelectionTime = null;
+    }
 }
 
-async function applyEditChangesSimple() {
+async function applyEditChangesWithPersistence() {
+    console.log('🚀 APPLYING EDIT CHANGES WITH PERSISTENCE PROTECTION');
+    
     const instructions = document.getElementById('edit-instructions').value.trim();
+    const statusDiv = document.querySelector('.edit-panel-status');
     const applyBtn = document.querySelector('.btn-edit-apply');
     
-    // Find the selected component
-    const targetComponent = document.querySelector('.selected-component');
+    // ENHANCED VALIDATION with multiple fallbacks
+    console.log('🔍 ENHANCED VALIDATION CHECK:');
+    console.log(`  📝 Selected component exists: ${!!window.EditingSystem.selectedComponent}`);
+    console.log(`  💾 Component data exists: ${!!window.EditingSystem.selectedComponentData}`);
+    console.log(`  🔄 Backup component exists: ${!!window.EditingSystem.lastSelectedComponent}`);
+    console.log(`  📄 Instructions provided: ${!!instructions}`);
+    console.log(`  ⏰ Selection age: ${Date.now() - (window.EditingSystem.componentSelectionTime || 0)}ms`);
     
-    if (!targetComponent) {
-        showNotification('No component selected. Please try again.', 'error');
+    // Try to recover component reference if lost
+    let targetComponent = window.EditingSystem.selectedComponent;
+    let targetComponentData = window.EditingSystem.selectedComponentData;
+    
+    if (!targetComponent && window.EditingSystem.lastSelectedComponent) {
+        console.log('🔄 RECOVERING: Using backup component reference');
+        targetComponent = window.EditingSystem.lastSelectedComponent;
+        window.EditingSystem.selectedComponent = targetComponent;
+    }
+    
+    if (!targetComponentData && targetComponent) {
+        console.log('🔄 RECOVERING: Reconstructing component data');
+        targetComponentData = {
+            element: targetComponent,
+            type: targetComponent.dataset.component,
+            originalHTML: targetComponent.outerHTML,
+            id: targetComponent.getAttribute('data-edit-id') || 'recovered',
+            timestamp: Date.now()
+        };
+        window.EditingSystem.selectedComponentData = targetComponentData;
+    }
+    
+    // Final validation
+    if (!targetComponent || !targetComponent.dataset.component) {
+        console.error('❌ CRITICAL ERROR: Component selection completely lost');
+        console.error('❌ All recovery attempts failed');
+        showStatus('❌ CRITICAL: Component selection lost - please close and try again', 'error');
+        showNotification('Component selection was lost. Please close this panel and click on a component again.', 'error');
         return;
     }
     
     if (!instructions) {
-        showNotification('Please enter some instructions.', 'error');
+        console.warn('⚠️ No instructions provided');
+        showStatus('⚠️ Please enter some instructions', 'error');
+        showNotification('Please enter some instructions', 'error');
         return;
     }
     
-    // Show loading
+    // Log detailed information about the request
+    console.log('📋 REQUEST DETAILS WITH PERSISTENCE:');
+    console.log(`  📝 Instructions: "${instructions}"`);
+    console.log(`  🎯 Component type: ${targetComponent.dataset.component}`);
+    console.log(`  🆔 Component ID: ${targetComponentData.id}`);
+    console.log(`  📄 Component HTML length: ${targetComponent.outerHTML.length}`);
+    console.log(`  🔗 Component HTML preview:`, targetComponent.outerHTML.substring(0, 200) + '...');
+    
+    // Show loading state
     const originalText = applyBtn.textContent;
-    applyBtn.textContent = '⏳ Processing...';
+    applyBtn.textContent = '⏳ Processing with GROQ AI...';
     applyBtn.disabled = true;
+    showStatus('🤖 Sending request to GROQ AI backend...', 'loading');
     
     try {
+        // Prepare request data with enhanced validation
+        const requestData = {
+            component_html: targetComponent.outerHTML,
+            instructions: instructions,
+            component_type: targetComponent.dataset.component,
+            component_id: targetComponentData.id,
+            timestamp: Date.now()
+        };
+        
+        console.log('📤 SENDING ENHANCED REQUEST TO BACKEND:');
+        console.log('  🎯 Endpoint: /modify-component');
+        console.log('  📋 Request data keys:', Object.keys(requestData));
+        console.log('  📄 Component HTML length:', requestData.component_html.length);
+        console.log('  📝 Instructions:', requestData.instructions);
+        console.log('  🏷️ Component type:', requestData.component_type);
+        console.log('  🆔 Component ID:', requestData.component_id);
+        
         const response = await fetch('/modify-component', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                component_html: targetComponent.outerHTML,
-                instructions: instructions,
-                component_type: targetComponent.dataset.component
-            })
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
         });
         
+        console.log(`📥 BACKEND RESPONSE:`);
+        console.log(`  📊 Status: ${response.status}`);
+        console.log(`  ✅ OK: ${response.ok}`);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`❌ HTTP ERROR: ${response.status}`);
+            console.error(`❌ Error details: ${errorText}`);
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+        
         const result = await response.json();
+        console.log('📋 BACKEND RESULT:');
+        console.log(`  ✅ Success: ${result.success}`);
+        console.log(`  📄 Modified HTML provided: ${!!result.modified_html}`);
         
         if (result.success && result.modified_html) {
-            // Replace the component
+            console.log('🔄 PROCESSING MODIFIED HTML WITH PERSISTENCE:');
+            console.log(`  📄 Modified HTML length: ${result.modified_html.length}`);
+            console.log(`  📝 Modified HTML preview: ${result.modified_html.substring(0, 200)}...`);
+            
+            // Create temporary container to parse new HTML
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = result.modified_html.trim();
             const newComponent = tempDiv.firstElementChild;
             
-            if (newComponent) {
-                targetComponent.parentNode.replaceChild(newComponent, targetComponent);
+            if (newComponent && newComponent.dataset) {
+                console.log('🔄 REPLACING COMPONENT WITH PERSISTENCE:');
+                console.log(`  📝 New component type: ${newComponent.dataset.component}`);
+                console.log(`  🏷️ New component tag: ${newComponent.tagName}`);
                 
-                // Re-setup editing for new component
-                setupSingleComponentSimple(newComponent);
+                // Store parent and position for replacement
+                const parent = targetComponent.parentNode;
+                const nextSibling = targetComponent.nextSibling;
                 
-                // Close panel and show success
-                closeEditPanelSimple();
-                showNotification('✅ Component updated successfully!', 'success');
+                // Replace the component
+                parent.replaceChild(newComponent, targetComponent);
+                
+                // Update all references to the new component
+                window.EditingSystem.selectedComponent = newComponent;
+                window.EditingSystem.lastSelectedComponent = newComponent;
+                
+                // Re-setup editing for the new component with new ID
+                setupSingleComponentWithPersistence(newComponent);
+                
+                // Close edit panel
+                closeEditPanelSafely();
+                
+                // Show success
+                showNotification('✅ Component updated successfully with GROQ AI!', 'success');
+                console.log('🎉 COMPONENT REPLACEMENT WITH PERSISTENCE COMPLETED SUCCESSFULLY');
+                
+            } else {
+                console.error('❌ Invalid HTML structure returned from backend');
+                throw new Error('Invalid HTML structure returned from server');
             }
         } else {
-            throw new Error(result.error || 'Update failed');
+            console.error('❌ Backend returned unsuccessful result:', result);
+            throw new Error(result.error || 'Unknown error occurred');
         }
     } catch (error) {
-        console.error('Edit error:', error);
-        showNotification(`Failed to update: ${error.message}`, 'error');
+        console.error('❌ EDIT ERROR OCCURRED:');
+        console.error(`  🚨 Error type: ${error.constructor.name}`);
+        console.error(`  📝 Error message: ${error.message}`);
+        console.error(`  📋 Full error:`, error);
+        
+        showStatus(`❌ Error: ${error.message}`, 'error');
+        showNotification(`Failed to update component: ${error.message}`, 'error');
     } finally {
+        // Reset button state
         applyBtn.textContent = originalText;
         applyBtn.disabled = false;
+        console.log('🔄 Button state reset');
     }
-}
-
-function setupSingleComponentSimple(component) {
-    component.style.cursor = 'pointer';
-    component.title = `Click to edit: ${component.dataset.component}`;
-    
-    component.addEventListener('click', function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        selectComponentForEditingWithPersistence(this);
-    });
-    
-    component.addEventListener('mouseenter', function() {
-        if (!this.classList.contains('selected-component')) {
-            this.classList.add('hover-editable');
-        }
-    });
-    
-    component.addEventListener('mouseleave', function() {
-        this.classList.remove('hover-editable');
-    });
 }
 
 function setupSingleComponentWithPersistence(component) {
