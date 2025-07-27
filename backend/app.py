@@ -91,7 +91,7 @@ def get_all_info(info: str) -> Candidate:
             stream=False,
             response_format={"type": "json_object"},
         )
-        return Candidate.model_validate_json(chat_completion.choices[0].message.content)
+        return Candidate.parse_raw(chat_completion.choices[0].message.content)
     except Exception as e:
         print(f"Error in resume parsing: {str(e)}")
         raise e
