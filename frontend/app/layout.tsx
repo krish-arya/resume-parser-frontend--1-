@@ -21,7 +21,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         {children}
-        <Analytics /> {/* ✅ Add this line to enable analytics */}
+        <Analytics /> 
       </body>
     </html>
   )
