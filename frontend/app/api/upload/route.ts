@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const flaskFormData = new FormData()
     flaskFormData.append("file", file)
 
-    const flaskResponse = await fetch("http://localhost:5000/", {
+    const flaskResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/`, {
       method: "POST",
       body: flaskFormData,
     })

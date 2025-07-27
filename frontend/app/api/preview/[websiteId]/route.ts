@@ -6,7 +6,7 @@ export async function GET(request: NextRequest, { params }: { params: { websiteI
 
     console.log(`Fetching preview for website ID: ${websiteId}`)
 
-    const flaskResponse = await fetch(`http://localhost:5000/preview/${websiteId}`, {
+    const flaskResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/preview/${websiteId}`, {
       method: "GET",
       headers: {
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

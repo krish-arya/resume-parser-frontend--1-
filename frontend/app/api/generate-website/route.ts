@@ -4,7 +4,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
 
-    const flaskResponse = await fetch("http://localhost:5000/generate-website", {
+    const flaskResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generate-website`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

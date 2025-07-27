@@ -4,7 +4,7 @@ export async function GET(request: NextRequest, { params }: { params: { websiteI
   try {
     const { websiteId } = params
 
-    const flaskResponse = await fetch(`http://localhost:5000/download/${websiteId}`)
+    const flaskResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/download/${websiteId}`)
 
     if (!flaskResponse.ok) {
       throw new Error("Download not available")

@@ -5,7 +5,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
 
-    const flaskResponse = await fetch("https://resume-parser-0i7t.onrender.com", {
+    const flaskResponse = await fetch('${process.env.NEXT_PUBLIC_API_URL}/', {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
