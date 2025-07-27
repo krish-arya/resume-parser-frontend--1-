@@ -24,14 +24,14 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
             <a
-              href="https://github.com/your-username/resume-parser"
+              href="https://github.com/krish-arya/resume-parser-frontend--1-"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-600 hover:text-gray-900 transition-colors"
             >
               Documentation
             </a>
-            <a href="mailto:support@resumeparser.com" className="text-gray-600 hover:text-gray-900 transition-colors">
+            <a href="mailto:kashikamalhotra@gmail.com" className="text-gray-600 hover:text-gray-900 transition-colors">
               Support
             </a>
             <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
@@ -50,14 +50,14 @@ export default function Header() {
           <div className="md:hidden py-4 border-t">
             <nav className="flex flex-col gap-4">
               <a
-                href="https://github.com/your-username/resume-parser"
+                href="https://github.com/krish-arya/resume-parser-frontend--1-"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-600 hover:text-gray-900 transition-colors"
               >
                 Documentation
               </a>
-              <a href="mailto:support@resumeparser.com" className="text-gray-600 hover:text-gray-900 transition-colors">
+              <a href="mailto:kashikamalhotra4@gmail.com" className="text-gray-600 hover:text-gray-900 transition-colors">
                 Support
               </a>
               <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors w-fit">
