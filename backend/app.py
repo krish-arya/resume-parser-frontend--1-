@@ -1945,7 +1945,7 @@ console.log('🔒 Persistence: Multiple reference system with recovery mechanism
     return base_js
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=["https://launchmyfolio.vercel.app/"])
 
 # Create directories
 UPLOAD_FOLDER = 'uploads'
