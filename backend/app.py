@@ -78,7 +78,7 @@ def get_all_info(info: str) -> Candidate:
                         "- hero_description: A 1-2 sentence summary for the hero section, highlighting the candidate's strengths and unique value.\n"
                         "- about_description: A 3-4 sentence engaging about section, summarizing the candidate's background, skills, and what makes them stand out.\n"
                         "IMPORTANT: All text should be in the candidate's voice and based on the resume content.\n"
-                        f"The JSON object must use the schema: {json.dumps(Candidate.model_json_schema(), indent=2)}"
+                        f"The JSON object must use the schema: {json.dumps(Candidate.schema(), indent=2)}"
                     ),
                 },
                 {
