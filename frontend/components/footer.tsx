@@ -15,7 +15,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <a
-                  href="https://github.com/your-username/resume-parser"
+                  href="https://github.com/krish-arya/resume-parser-frontend--1-"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -25,7 +25,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/your-username/resume-parser/blob/main/API.md"
+                  href="https://github.com/krish-arya/resume-parser-frontend--1-/blob/main/readme.md"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -35,7 +35,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/your-username/resume-parser/releases"
+                  href="https://github.com/krish-arya/resume-parser-frontend--1-/tree/main"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -50,12 +50,12 @@ export default function Footer() {
             <h4 className="font-semibold mb-4">Support</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <a href="mailto:support@resumeparser.com" className="hover:text-white transition-colors">
+                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
                   Technical Support
                 </a>
               </li>
               <li>
-                <a href="mailto:sales@resumeparser.com" className="hover:text-white transition-colors">
+                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
                   Sales Inquiries
                 </a>
               </li>
@@ -76,17 +76,17 @@ export default function Footer() {
             <h4 className="font-semibold mb-4">Contact</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <strong className="text-white">Lead Developer:</strong>
+                <strong className="text-white">Developer 1:</strong>
                 <br />
-                <a href="mailto:john.doe@resumeparser.com" className="hover:text-white transition-colors">
-                  john.doe@resumeparser.com
+                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
+                  krisharya2k5@gmail.com
                 </a>
               </li>
               <li>
-                <strong className="text-white">Product Manager:</strong>
+                <strong className="text-white">Developer 2:</strong>
                 <br />
-                <a href="mailto:sarah.smith@resumeparser.com" className="hover:text-white transition-colors">
-                  sarah.smith@resumeparser.com
+                <a href="mailto:kashikamalhotra4@gmail.com" className="hover:text-white transition-colors">
+                  kashikamalhotra4@gmail.com
                 </a>
               </li>
             </ul>

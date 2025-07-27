@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   title: "ResumeParser - Professional Resume Analysis",
   description:
     "Enterprise-grade AI-powered resume parsing and portfolio generation. Transform PDF resumes into structured, professional portfolios.",
-    generator: 'v0.dev'
 }
 
 export default function RootLayout({
