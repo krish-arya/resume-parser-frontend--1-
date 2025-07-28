@@ -4,7 +4,7 @@ PortfolioGen is a web-based platform that helps users create professional portfo
 
 ### Live Demo
 
-- **Frontend (Vercel)**: https://launchmyfolio.vercel.app/
+-  https://launchmyfolio.vercel.app/
 
 ---
 
