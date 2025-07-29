@@ -545,7 +545,7 @@ def generate_education_html(education):
                 <h3 class="education-degree">{edu.get('Degree_name', 'Unknown Degree')}</h3>
                 <h4 class="education-school">{edu.get('Institute_name', 'Unknown Institute')}</h4>
                 <p class="education-grade">Grade: {edu.get('Marks', 'N/A')}</p>
-                <div class="education-year">2020 - 2024</div>
+                <div class="education-year">{edu.get('start_date')} - {edu.get('end_date')}</div>
             </div>
         </div>
         """
