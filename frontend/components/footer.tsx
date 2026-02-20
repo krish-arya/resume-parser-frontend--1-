@@ -86,7 +86,7 @@ export default function Footer() {
                 <strong className="text-white">Developer 2:</strong>
                 <br />
                 <a href="mailto:kashikamalhotra4@gmail.com" className="hover:text-white transition-colors">
-                  kashikamalhotra4@gmail.com
+                  mvibhuti82@gmail.com
                 </a>
               </li>
             </ul>
