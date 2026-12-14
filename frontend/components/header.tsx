@@ -1,72 +1,104 @@
 "use client"
 
-import { FileText, Menu, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { ArrowRight, Github, Menu, X } from "lucide-react"
+import Logo from "@/components/logo"
+import { cn } from "@/lib/utils"
 
-export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+const REPO_URL = "https://github.com/krish-arya/resume-parser-frontend--1-"
+
+const NAV = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#templates", label: "Templates" },
+  { href: "#faq", label: "FAQ" },
+]
+
+interface HeaderProps {
+  /** "landing" shows marketing nav; "app" shows a minimal bar while the user is mid-flow. */
+  variant?: "landing" | "app"
+  onLogoClick?: () => void
+  onGetStarted?: () => void
+}
+
+export default function Header({ variant = "landing", onLogoClick, onGetStarted }: HeaderProps) {
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   return (
-    <header className="bg-white shadow-sm border-b">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">ResumeParser</h1>
-              <p className="text-xs text-gray-500">Professional Edition</p>
-            </div>
-          </div>
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-200",
+        scrolled ? "border-b border-line bg-paper/80 backdrop-blur-xl" : "border-b border-transparent",
+      )}
+    >
+      <div className="container flex h-16 items-center justify-between">
+        <button onClick={onLogoClick} className="rounded-lg" aria-label="LaunchMyFolio home">
+          <Logo />
+        </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <a
-              href="https://github.com/krish-arya/resume-parser-frontend--1-"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              Documentation
-            </a>
-            <a href="mailto:kashikamalhotra@gmail.com" className="text-gray-600 hover:text-gray-900 transition-colors">
-              Support
-            </a>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-              Get Started
-            </button>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button className="md:hidden p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden py-4 border-t">
-            <nav className="flex flex-col gap-4">
-              <a
-                href="https://github.com/krish-arya/resume-parser-frontend--1-"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                Documentation
+        {variant === "landing" ? (
+          <>
+            <nav className="hidden items-center gap-1 md:flex">
+              {NAV.map((n) => (
+                <a key={n.href} href={n.href} className="btn-ghost">
+                  {n.label}
+                </a>
+              ))}
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost" aria-label="GitHub">
+                <Github className="h-4 w-4" />
               </a>
-              <a href="mailto:kashikamalhotra4@gmail.com" className="text-gray-600 hover:text-gray-900 transition-colors">
-                Support
-              </a>
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors w-fit">
-                Get Started
+              <button onClick={onGetStarted} className="btn-primary ml-2">
+                Build my portfolio <ArrowRight className="h-4 w-4" />
               </button>
             </nav>
-          </div>
+
+            <button
+              className="btn-ghost -mr-2 p-2 md:hidden"
+              onClick={() => setOpen((o) => !o)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </>
+        ) : (
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            <Github className="h-4 w-4" />
+            <span className="hidden sm:inline">GitHub</span>
+          </a>
         )}
       </div>
+
+      {variant === "landing" && open && (
+        <div className="animate-fade-in border-t border-line bg-paper md:hidden">
+          <nav className="container flex flex-col gap-1 py-3">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="btn-ghost justify-start">
+                {n.label}
+              </a>
+            ))}
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost justify-start">
+              <Github className="h-4 w-4" /> GitHub
+            </a>
+            <button
+              onClick={() => {
+                setOpen(false)
+                onGetStarted?.()
+              }}
+              className="btn-primary mt-2"
+            >
+              Build my portfolio <ArrowRight className="h-4 w-4" />
+            </button>
+          </nav>
+        </div>
+      )}
     </header>
   )
 }

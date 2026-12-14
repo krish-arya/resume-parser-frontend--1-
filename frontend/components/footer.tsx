@@ -1,100 +1,69 @@
+import Logo from "@/components/logo"
+
+const REPO_URL = "https://github.com/krish-arya/resume-parser-frontend--1-"
+
+const COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "How it works", href: "#how-it-works" },
+      { label: "Templates", href: "#templates" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Documentation", href: REPO_URL, external: true },
+      { label: "Source code", href: REPO_URL, external: true },
+      { label: "Report an issue", href: `${REPO_URL}/issues`, external: true },
+    ],
+  },
+  {
+    title: "Contact",
+    links: [
+      { label: "krisharya2k5@gmail.com", href: "mailto:krisharya2k5@gmail.com" },
+      { label: "mvibhuti82@gmail.com", href: "mailto:mvibhuti82@gmail.com" },
+      { label: "kashikamalhotra4@gmail.com", href: "mailto:kashikamalhotra4@gmail.com" },
+    ],
+  },
+]
+
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid md:grid-cols-4 gap-8">
-          <div>
-            <h3 className="text-lg font-semibold mb-4">ResumeParser</h3>
-            <p className="text-gray-400 text-sm">
-              Professional resume parsing and analysis powered by advanced AI technology.
+    <footer className="border-t border-line bg-paper-raised">
+      <div className="container py-14">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+          <div className="max-w-xs">
+            <Logo />
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+              Turn your PDF resume into a polished, deployable portfolio website in under a minute.
             </p>
           </div>
 
-          <div>
-            <h4 className="font-semibold mb-4">Product</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li>
-                <a
-                  href="https://github.com/krish-arya/resume-parser-frontend--1-"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  Documentation
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/krish-arya/resume-parser-frontend--1-/blob/main/readme.md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  API Reference
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/krish-arya/resume-parser-frontend--1-/tree/main"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  Releases
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold mb-4">Support</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li>
-                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
-                  Technical Support
-                </a>
-              </li>
-              <li>
-                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
-                  Sales Inquiries
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/your-username/resume-parser/issues"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  Report Issues
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold mb-4">Contact</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li>
-                <strong className="text-white">Developer 1:</strong>
-                <br />
-                <a href="mailto:krisharya2k5@gmail.com" className="hover:text-white transition-colors">
-                  mvibhuti82@gmail.com
-                </a>
-              </li>
-              <li>
-                <strong className="text-white">Developer 2:</strong>
-                <br />
-                <a href="mailto:kashikamalhotra4@gmail.com" className="hover:text-white transition-colors">
-                  kashikamalhotra4@gmail.com
-                </a>
-              </li>
-            </ul>
-          </div>
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h4 className="mb-4 font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint">{col.title}</h4>
+              <ul className="space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <a
+                      href={l.href}
+                      {...("external" in l && l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="break-all text-sm text-ink-soft transition-colors hover:text-flame-600"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
-          <p>&copy; 2024 ResumeParser. All rights reserved.</p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 text-xs text-ink-faint sm:flex-row sm:items-center">
+          <p>&copy; {new Date().getFullYear()} LaunchMyFolio. All rights reserved.</p>
+          <p>Your resume is never stored. Drafts stay in your browser.</p>
         </div>
       </div>
     </footer>

@@ -2002,9 +2002,11 @@ def upload_pdf():
         try:
             file.save(filepath)
             
-            # Extract text from PDF
+            # Extract text from every page (previously only page 1 was read,
+            # so multi-page resumes lost everything after the first page).
             with pdfplumber.open(filepath) as pdf:
-                content = pdf.pages[0].extract_text()
+                page_texts = [(page.extract_text() or "").strip() for page in pdf.pages]
+            content = "\n\n".join(text for text in page_texts if text)
             
             if not content:
                 return jsonify({'error': 'Could not extract text from PDF'}), 400

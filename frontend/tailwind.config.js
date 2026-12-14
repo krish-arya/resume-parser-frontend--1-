@@ -1,80 +1,75 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
-  content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
-    "./src/**/*.{ts,tsx}",
-    "*.{js,ts,jsx,tsx,mdx}",
-  ],
-  prefix: "",
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     container: {
       center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
+      padding: "1.25rem",
+      screens: { "2xl": "1200px" },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "ui-sans-serif", "sans-serif"],
+      },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+        ink: {
+          DEFAULT: "#111114",
+          soft: "#3a3a42",
+          muted: "#6b6b76",
+          faint: "#9a9aa4",
         },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+        paper: {
+          DEFAULT: "#fbfaf7",
+          raised: "#ffffff",
+          sunken: "#f3f1ec",
         },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+        line: {
+          DEFAULT: "#e7e4dd",
+          strong: "#d6d2c9",
         },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+        flame: {
+          50: "#fff4ee",
+          100: "#ffe4d5",
+          200: "#ffc5a8",
+          300: "#ff9e70",
+          400: "#ff7a45",
+          500: "#f45a1f",
+          600: "#d94412",
+          700: "#b33410",
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "14px",
+        "2xl": "20px",
+        "3xl": "28px",
       },
-      animation: {
-        "bounce-1": "bounce 2s infinite 0.1s",
-        "bounce-2": "bounce 2s infinite 0.2s",
-        "bounce-3": "bounce 2s infinite 0.3s",
-        "bounce-4": "bounce 2s infinite 0.4s",
-        "bounce-5": "bounce 2s infinite 0.5s",
-        "bounce-6": "bounce 2s infinite 0.6s",
-        "bounce-7": "bounce 2s infinite 0.7s",
-        "bounce-8": "bounce 2s infinite 0.8s",
-        "float-1": "float 6s ease-in-out infinite",
-        "float-2": "float 8s ease-in-out infinite 2s",
+      boxShadow: {
+        card: "0 1px 0 rgba(17,17,20,0.04), 0 1px 3px rgba(17,17,20,0.06)",
+        lift: "0 1px 0 rgba(17,17,20,0.04), 0 12px 32px -12px rgba(17,17,20,0.18)",
+        glow: "0 0 0 4px rgba(244,90,31,0.14)",
       },
       keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-20px)" },
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "none" },
         },
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        shimmer: {
+          from: { backgroundPosition: "200% 0" },
+          to: { backgroundPosition: "-200% 0" },
+        },
+        "toast-in": {
+          from: { opacity: "0", transform: "translateY(8px) scale(0.98)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+      },
+      animation: {
+        "fade-up": "fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards",
+        "fade-in": "fade-in 0.4s ease-out both",
+        shimmer: "shimmer 2.2s linear infinite",
+        "toast-in": "toast-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both",
       },
     },
   },
