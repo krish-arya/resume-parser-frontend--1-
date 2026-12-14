@@ -1,228 +1,227 @@
 "use client"
 
 import type React from "react"
-import { useRef, useState } from "react"
-import { Upload, FileText, CheckCircle, Loader2, AlertCircle } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { AlertCircle, ArrowRight, Check, FileText, Loader2, Lock, UploadCloud, X } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+const MAX_BYTES = 4 * 1024 * 1024
+
+const STAGES = [
+  { label: "Uploading your resume", after: 0 },
+  { label: "Reading every page with AI", after: 2000 },
+  { label: "Pulling out roles, projects and skills", after: 9000 },
+  { label: "Writing your headline and bio", after: 18000 },
+  { label: "Polishing the details…", after: 28000 },
+]
 
 interface UploadSectionProps {
-  onFileUpload: (file: File) => void
+  onFileUpload: (file: File) => Promise<void> | void
   isUploading: boolean
 }
 
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+function validate(file: File): string | null {
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")
+  if (!isPdf) return "That doesn't look like a PDF. Please upload your resume as a .pdf file."
+  if (file.size > MAX_BYTES) return `That file is ${formatSize(file.size)}. The limit is 4 MB.`
+  if (file.size === 0) return "That file is empty."
+  return null
+}
+
 export default function UploadSection({ onFileUpload, isUploading }: UploadSectionProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const dragDepth = useRef(0)
   const [dragActive, setDragActive] = useState(false)
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [stage, setStage] = useState(0)
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true)
-    } else if (e.type === "dragleave") {
-      setDragActive(false)
+  // Advance the progress narration while the request is in flight.
+  useEffect(() => {
+    if (!isUploading) {
+      setStage(0)
+      return
     }
+    const timers = STAGES.slice(1).map((s, i) => setTimeout(() => setStage(i + 1), s.after))
+    return () => timers.forEach(clearTimeout)
+  }, [isUploading])
+
+  const pick = (f: File | undefined | null) => {
+    if (!f) return
+    const problem = validate(f)
+    setError(problem)
+    setFile(problem ? null : f)
   }
 
-  const handleDrop = (e: React.DragEvent) => {
+  const onDrop = (e: React.DragEvent) => {
     e.preventDefault()
-    e.stopPropagation()
+    dragDepth.current = 0
     setDragActive(false)
-
-    const file = e.dataTransfer.files?.[0]
-    if (file && file.type === "application/pdf") {
-      setSelectedFile(file)
-      setError(null)
-      if (fileInputRef.current) {
-        const dt = new DataTransfer()
-        dt.items.add(file)
-        fileInputRef.current.files = dt.files
-      }
-    } else {
-      setError("Please drop a PDF file")
-    }
+    if (isUploading) return
+    pick(e.dataTransfer.files?.[0])
   }
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      setError(null)
-      if (file.type !== "application/pdf") {
-        setError("Please select a PDF file")
-        return
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        setError("File size must be less than 10MB")
-        return
-      }
-      setSelectedFile(file)
-    }
+  const submit = async () => {
+    if (!file || isUploading) return
+    setError(null)
+    await onFileUpload(file)
   }
 
-  const handleUpload = async () => {
-    if (selectedFile) {
-      setError(null)
-      try {
-        await onFileUpload(selectedFile)
-      } catch (err) {
-        console.error("Upload error:", err)
-        setError("Failed to process resume. Please check your connection and try again.")
-      }
-    }
-  }
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 Bytes"
-    const k = 1024
-    const sizes = ["Bytes", "KB", "MB", "GB"]
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+  const clear = () => {
+    setFile(null)
+    setError(null)
+    if (inputRef.current) inputRef.current.value = ""
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
-      <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Upload Your Resume</h2>
-        <p className="text-gray-600">Upload a PDF file to get started with AI-powered resume parsing</p>
-      </div>
-
-      {/* Upload Area */}
+    <div id="upload" className="card relative scroll-mt-24 overflow-hidden p-2 shadow-lift">
       <div
-        className={`
-          relative border-2 border-dashed rounded-xl p-12 text-center transition-all duration-200
-          ${
-            dragActive
-              ? "border-blue-400 bg-blue-50"
-              : selectedFile
-                ? "border-green-400 bg-green-50"
-                : "border-gray-300 hover:border-gray-400"
-          }
-        `}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
+        onDragEnter={(e) => {
+          e.preventDefault()
+          dragDepth.current++
+          setDragActive(true)
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault()
+          dragDepth.current = Math.max(0, dragDepth.current - 1)
+          if (dragDepth.current === 0) setDragActive(false)
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={onDrop}
+        className={cn(
+          "relative rounded-[14px] border-2 border-dashed p-6 transition-colors sm:p-8",
+          dragActive
+            ? "border-flame-400 bg-flame-50"
+            : isUploading
+              ? "border-line bg-paper-raised"
+              : file
+              ? "border-emerald-300 bg-emerald-50/40"
+              : "border-line-strong bg-paper-sunken/50",
+        )}
       >
         <input
-          ref={fileInputRef}
+          ref={inputRef}
           type="file"
-          accept="application/pdf"
-          onChange={handleFileSelect}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          accept="application/pdf,.pdf"
+          className="sr-only"
+          onChange={(e) => pick(e.target.files?.[0])}
           disabled={isUploading}
+          aria-label="Upload resume PDF"
         />
 
-        <div className="space-y-4">
-          {selectedFile ? (
-            <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
-          ) : (
-            <Upload className="w-16 h-16 text-gray-400 mx-auto" />
-          )}
-
-          {selectedFile ? (
-            <div>
-              <h3 className="text-lg font-semibold text-green-700">File Selected</h3>
-              <div className="mt-2 p-4 bg-white rounded-lg border border-green-200">
-                <div className="flex items-center justify-center gap-3">
-                  <FileText className="w-5 h-5 text-green-600" />
-                  <div className="text-left">
-                    <p className="font-medium text-gray-900">{selectedFile.name}</p>
-                    <p className="text-sm text-gray-500">{formatFileSize(selectedFile.size)}</p>
-                  </div>
-                </div>
+        {isUploading ? (
+          <div className="py-4" aria-live="polite">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-white">
+                <Loader2 className="h-5 w-5 animate-spin" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">Reading {file?.name ?? "your resume"}</p>
+                <p className="text-sm text-ink-muted">Usually takes 20–40 seconds</p>
               </div>
             </div>
-          ) : (
-            <div>
-              <h3 className="text-lg font-semibold text-gray-700">
-                {dragActive ? "Drop your file here" : "Choose a file or drag it here"}
-              </h3>
-              <p className="text-gray-500">PDF files only, up to 10MB</p>
+            <ol className="space-y-2.5">
+              {STAGES.map((s, i) => (
+                <li
+                  key={s.label}
+                  className={cn(
+                    "flex items-center gap-3 text-sm transition-opacity",
+                    i > stage ? "opacity-35" : "opacity-100",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid h-5 w-5 shrink-0 place-items-center rounded-full",
+                      i < stage ? "bg-emerald-500 text-white" : i === stage ? "bg-flame-100" : "bg-line",
+                    )}
+                  >
+                    {i < stage ? (
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    ) : i === stage ? (
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-flame-500" />
+                    ) : null}
+                  </span>
+                  <span className={i === stage ? "font-medium text-ink" : "text-ink-soft"}>{s.label}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="relative mt-6 h-1.5 overflow-hidden rounded-full bg-line">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-flame-500 transition-all duration-1000 ease-out"
+                style={{ width: `${Math.min(94, 10 + stage * 21)}%` }}
+              />
+              <div className="shimmer-bar absolute inset-0" />
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* File Requirements */}
-      <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-        <h4 className="font-medium text-gray-900 mb-2">File Requirements:</h4>
-        <ul className="text-sm text-gray-600 space-y-1">
-          <li className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            PDF format only
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            Maximum file size: 10MB
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            Text-based PDFs (not scanned images)
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            Files are automatically deleted after processing
-          </li>
-        </ul>
-      </div>
-
-      {/* Upload Button */}
-      <div className="mt-8 flex justify-center">
-        <button
-          onClick={handleUpload}
-          disabled={!selectedFile || isUploading}
-          className={`
-            px-8 py-3 rounded-lg font-semibold text-white transition-all duration-200
-            ${
-              !selectedFile || isUploading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700 hover:shadow-lg"
-            }
-          `}
-        >
-          {isUploading ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin" />
-              Processing with AI...
+          </div>
+        ) : file ? (
+          <div className="flex flex-col items-center py-2 text-center">
+            <div className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised p-3 text-left shadow-card">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600">
+                <FileText className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-ink">{file.name}</p>
+                <p className="text-xs text-ink-muted">{formatSize(file.size)} · Ready to parse</p>
+              </div>
+              <button onClick={clear} className="btn-ghost p-2" aria-label="Remove file">
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          ) : (
-            "Parse Resume"
-          )}
-        </button>
+            <button onClick={submit} className="btn-accent btn-lg mt-5 w-full">
+              Generate my portfolio <ArrowRight className="h-4 w-4" />
+            </button>
+            <button onClick={() => inputRef.current?.click()} className="mt-2 text-xs font-medium text-ink-muted hover:text-ink">
+              Choose a different file
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="flex w-full flex-col items-center rounded-xl py-6 text-center focus-visible:ring-offset-0"
+          >
+            <span
+              className={cn(
+                "grid h-14 w-14 place-items-center rounded-2xl border border-line bg-paper-raised shadow-card transition-transform",
+                dragActive && "scale-110",
+              )}
+            >
+              <UploadCloud className="h-6 w-6 text-flame-500" />
+            </span>
+            <span className="mt-4 text-base font-semibold text-ink">
+              {dragActive ? "Drop it right here" : "Drop your resume here"}
+            </span>
+            <span className="mt-1 text-sm text-ink-muted">
+              or <span className="font-medium text-flame-600 underline underline-offset-4">browse files</span> · PDF up
+              to 4 MB
+            </span>
+          </button>
+        )}
       </div>
 
       {error && (
-        <div className="mt-4 p-4 bg-red-50 rounded-lg border border-red-200">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600" />
-            <p className="text-red-700 text-sm">{error}</p>
-          </div>
+        <div role="alert" className="mx-2 mt-2 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
         </div>
       )}
 
-      {/* Processing Status */}
-      {isUploading && (
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <div className="flex items-center gap-3">
-            <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
-            <div>
-              <p className="font-medium text-blue-900">Processing your resume...</p>
-              <p className="text-sm text-blue-700">AI is extracting and structuring your information</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Privacy Notice */}
-      <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-        <div className="flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-green-600" />
-          <p className="text-green-700 text-xs">
-            <strong>Privacy Protected:</strong> Your resume is processed temporarily and automatically deleted. No data
-            is stored permanently.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4 pb-2 pt-3 text-xs text-ink-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <Lock className="h-3.5 w-3.5" /> Never stored
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Check className="h-3.5 w-3.5" /> Multi-page PDFs welcome
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Check className="h-3.5 w-3.5" /> No sign-up
+        </span>
       </div>
     </div>
   )
